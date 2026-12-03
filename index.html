@@ -10,6 +10,9 @@ body{background:#f4f7f6;font-family:'Inter',sans-serif;color:#334155}
 .sec h6{color:#0ea5e9;font-weight:700;text-transform:uppercase;font-size:.85rem;margin-bottom:14px}
 label{font-size:.85rem;font-weight:600;color:#475569}
 .nav-link{font-weight:600}
+.auto-mdr{background:#ecfdf5!important;border-color:#34d399!important}
+.card-rk{cursor:pointer;padding:12px}
+.card-rk:hover{border-color:#0ea5e9}
 </style></head><body>
 <!-- LOGIN -->
 <div id="vLogin" class="container py-5" style="max-width:420px"><div class="box text-center">
@@ -33,8 +36,8 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <div class="col-md-6"><label>Entitas</label><select class="form-select" name="perusahaan" id="fEnt" required></select></div>
 <div class="col-md-6"><label>Jenis Upload</label><select class="form-select" name="jenisUpload" id="fJenis" onchange="toggleRev()" required><option value="">-- Pilih --</option><option>Baru</option><option>Revisi</option></select></div></div></div>
 <div class="sec"><h6>2. Identitas Dokumen</h6><div class="row g-3">
-<div class="col-md-6"><label>Nomor Dokumen</label><input class="form-control" name="noDokumen" id="fNo" onblur="cek()" placeholder="P-DP-TL-HSE-01" required><div id="nAlert" class="small fw-bold mt-1"></div></div>
-<div class="col-md-6"><label>Judul</label><input class="form-control" name="judulDokumen" required></div>
+<div class="col-md-6"><label>Nomor Dokumen</label><input class="form-control" name="noDokumen" id="fNo" onblur="cek()" placeholder="P-DP-TL-HSE-01" required><div id="nAlert" class="small fw-bold mt-1"></div><div id="mAlert" class="small fw-bold mt-1"></div></div>
+<div class="col-md-6"><label>Judul</label><input class="form-control" name="judulDokumen" id="fJudul" required></div>
 <div class="col-md-4"><label>Kategori</label><select class="form-select" name="kategori" id="fKat" required></select></div>
 <div class="col-md-4"><label>Departemen</label><select class="form-select" name="departemen" id="fDep" required></select></div>
 <div class="col-md-4"><label>Referensi Standar</label><select class="form-select" name="standarIso" id="fIso" required></select></div></div></div>
@@ -50,6 +53,18 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <!-- TAB DAFTAR / KOREKSI -->
 <div id="t-daftar" style="display:none"><input class="form-control mb-3" placeholder="Cari nomor / judul / departemen..." oninput="renderList(this.value)">
 <div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>No. Dokumen</th><th>Judul</th><th>Kategori</th><th>Dept.</th><th>Standar</th><th>Rev</th><th>Status</th><th></th></tr></thead><tbody id="lb2"></tbody></table></div></div>
+
+<!-- TAB REKONSILIASI MDR -->
+<div id="t-rekon" style="display:none">
+<div class="row g-2 mb-3" id="rkSum"></div>
+<div class="d-flex flex-wrap gap-2 mb-2">
+<select id="rkEnt" class="form-select w-auto" onchange="renderRekon()"></select>
+<select id="rkGrp" class="form-select w-auto" onchange="renderRekon()">
+<option value="">Semua kelompok</option><option value="belumB">Berlaku di MDR, belum diunggah</option><option value="belum">Belum diunggah (semua)</option><option value="baru">Tidak ada di MDR</option><option value="beda">Data berbeda</option><option value="cocok">Cocok</option></select>
+<input id="rkQ" class="form-control w-auto flex-grow-1" placeholder="Cari nomor / judul / departemen..." oninput="renderRekon()">
+<button class="btn btn-outline-secondary" onclick="rkCsv()">Ekspor CSV</button></div>
+<div id="rkMsg" class="fw-bold mb-2"></div>
+<div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>Kelompok</th><th>No. Dokumen</th><th>Judul</th><th>Dept.</th><th>Status MDR</th><th>Keterangan</th><th></th></tr></thead><tbody id="rkB"></tbody></table></div></div>
 
 <!-- TAB USER -->
 <div id="t-user" style="display:none"><form onsubmit="saveUser(event)" class="row g-2 mb-3 sec">
@@ -86,8 +101,8 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <script>
 var API = "https://script.google.com/macros/s/AKfycbylR3zjgPuWMG8jkw83idpNFF-hkf6a-CVJtpV5mSizuVy7f81Cw8pddx3yMh4VqaDHGQ/exec"; // satu URL untuk admin & karyawan
 var ENT = [["DP","PT Dizamatra Powerindo (DP)"],["PE","PT Priamanaya Energi (PE)"],["AM","PT Asta Maharanita (AM)"]];
-var DEPT = ["Warehouse & Fuel","Finance & Accounting","Civil Project","Legal","HRGA & Security","Technical Services","Produksi","Angkutan & Stasiun","Plant Maintenance","Health, Safety & Environment","Pelabuhan & Angkutan","Lahan Eksternal & CSR"];
-var KAT = ["SOP","Instruksi Kerja","Formulir"], ISO = ["ISO (Mandatory)","SMKP (Mandatory)","ISO & SMKP (Integrasi)","Non-Mandatory"], ST = ["Berlaku","Obsolete"];
+var DEPT = ["Warehouse & Fuel","Finance & Accounting","Civil Project","Legal","HRGA & Security","Technical Services","Produksi","Angkutan & Stasiun","Plant Maintenance","Health, Safety & Environment","Pelabuhan & Angkutan","Lahan Eksternal & CSR","Document Control","Internal Audit","Marketing Export","Purchasing","Direksi"];
+var KAT = ["SOP","Instruksi Kerja","Formulir","Manual"], ISO = ["ISO (Mandatory)","SMKP (Mandatory)","ISO & SMKP (Integrasi)","Non-Mandatory"], ST = ["Berlaku","Obsolete"];
 var S = JSON.parse(sessionStorage.getItem('sess') || 'null'), DOCS = [], curNo = '';
 var $ = function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -106,23 +121,49 @@ function start(){
  $('fEnt').innerHTML=opts(ENT,1);$('fKat').innerHTML=opts(KAT,1);$('fIso').innerHTML=opts(ISO,1);$('fSt').innerHTML=opts(ST,1);
  $('fDep').innerHTML=hse?opts(DEPT,1):opts([u.departemen]);
  $('eEnt').innerHTML=opts(ENT);$('eKat').innerHTML=opts(KAT);$('eDep').innerHTML=opts(DEPT);$('eIso').innerHTML=opts(ISO);$('eSt').innerHTML=opts(ST);$('uD').innerHTML=opts(DEPT);
- var T=[['input','Upload Dokumen']].concat(hse?[['daftar','Daftar & Koreksi'],['user','Pengguna'],['audit','Audit Log']]:[]);
+ $('rkEnt').innerHTML='<option value="">Semua entitas</option>'+opts(ENT);
+ var T=[['input','Upload Dokumen']].concat(hse?[['daftar','Daftar & Koreksi'],['rekon','Rekonsiliasi MDR'],['user','Pengguna'],['audit','Audit Log']]:[]);
  $('tabs').innerHTML=T.map(function(t,i){return '<li class="nav-item"><a href="#" class="nav-link'+(i?'':' active')+'" onclick="tab(\''+t[0]+'\',this);return false">'+t[1]+'</a></li>'}).join('');
  tab('input');toggleRev()}
-function tab(n,el){['input','daftar','user','audit'].forEach(function(x){var d=$('t-'+x);if(d)d.style.display=x===n?'block':'none'});
+function tab(n,el){['input','daftar','rekon','user','audit'].forEach(function(x){var d=$('t-'+x);if(d)d.style.display=x===n?'block':'none'});
  if(el){[].forEach.call(document.querySelectorAll('#tabs .nav-link'),function(a){a.classList.remove('active')});el.classList.add('active')}
- if(n==='daftar')loadList();if(n==='user')loadUsers();if(n==='audit')loadAudit()}
+ if(n==='daftar')loadList();if(n==='rekon')loadRekon();if(n==='user')loadUsers();if(n==='audit')loadAudit()}
 
 function toggleRev(){var r=$('fJenis').value==='Revisi';$('dRev').style.display=r?'block':'none';$('dKet').style.display=r?'block':'none';$('fKet').required=r;if(!r)$('fRev').value=0;else if(+$('fRev').value===0)$('fRev').value=1;cek()}
-function cek(){var no=$('fNo').value.trim(),j=$('fJenis').value,a=$('nAlert');if(!no||!j){a.innerHTML='';return}
- a.innerHTML='<span class="text-secondary">⏳ Mengecek...</span>';$('fBtn').disabled=true;
- api('cekDokumen',{noDokumen:no}).then(function(r){var bad=(j==='Baru'&&r.exists)||(j==='Revisi'&&!r.exists);
-  a.innerHTML=bad?'<span class="text-danger">❌ '+(r.exists?'Sudah terdaftar, gunakan Revisi.':'Belum terdaftar, gunakan Dokumen Baru.')+'</span>':'<span class="text-success">✅ Nomor valid.</span>';$('fBtn').disabled=bad})}
+
+// --- Cek nomor di portal + MDR, isi otomatis dari MDR
+var cekSeq=0;
+function setSel(id,v){var s=$(id),ok=false;[].forEach.call(s.options,function(o){if(o.value===v)ok=true});if(ok)s.value=v;return ok}
+function clearAuto(){[].forEach.call(document.querySelectorAll('#f .auto-mdr'),function(e){e.value='';e.classList.remove('auto-mdr')})}
+function autoFill(src){
+ var warn=[];
+ [['fEnt',src.perusahaan],['fJudul',src.judul],['fKat',src.kategori],['fDep',src.departemen],['fIso',src.standarIso]].forEach(function(x){
+  if(!x[1])return;var el=$(x[0]);
+  if(el.tagName==='INPUT'){el.value=x[1];el.classList.add('auto-mdr')}
+  else if(setSel(x[0],x[1]))el.classList.add('auto-mdr');
+  else if(x[0]==='fDep')warn.push('Departemen dokumen ini di MDR: '+x[1]+' (berbeda dari departemen Anda, upload akan ditolak).')});
+ return warn}
+function cek(){var no=$('fNo').value.trim(),j=$('fJenis').value,a=$('nAlert'),m=$('mAlert');
+ if(!no){cekSeq++;a.innerHTML='';m.innerHTML='';clearAuto();return}
+ var seq=++cekSeq;a.innerHTML='<span class="text-secondary">⏳ Mengecek...</span>';m.innerHTML='';$('fBtn').disabled=true;
+ api('cekDokumen',{noDokumen:no}).then(function(r){if(seq!==cekSeq)return;
+  if(!r.success){a.innerHTML='<span class="text-danger">'+esc(r.message||'Gagal mengecek.')+'</span>';$('fBtn').disabled=false;return}
+  var bad=!!j&&((j==='Baru'&&r.exists)||(j==='Revisi'&&!r.exists));
+  if(!j)a.innerHTML='<span class="text-secondary">Pilih jenis upload untuk validasi nomor.</span>';
+  else a.innerHTML=bad?'<span class="text-danger">❌ '+(r.exists?'Sudah terdaftar, gunakan Revisi.':'Belum terdaftar, gunakan Dokumen Baru.')+'</span>':'<span class="text-success">✅ Nomor valid.</span>';
+  $('fBtn').disabled=bad;
+  clearAuto();
+  var src=r.mdr||(j==='Revisi'&&r.doc?r.doc:null),warn=src?autoFill(src):[];
+  if(j==='Revisi'&&r.exists&&r.doc)$('fRev').value=Number(r.doc.revisiKe)+1;
+  if(!r.mdrReady)m.innerHTML='<span class="text-secondary">ℹ️ Data MDR belum diimpor ke sheet MDR.</span>';
+  else if(r.mdr)m.innerHTML='<span class="text-primary">📘 Ada di MDR'+(r.mdr.statusMDR?' (status MDR: '+esc(r.mdr.statusMDR)+')':'')+'. Judul dan data lain diisi otomatis dari MDR, tetap bisa diubah.</span>'+warn.map(function(w){return '<div class="text-danger">'+esc(w)+'</div>'}).join('');
+  else m.innerHTML='<span class="text-warning">⚠️ Nomor ini belum tercatat di MDR. Dokumen tetap bisa diunggah dan akan ditandai sebagai dokumen baru.</span>';
+ }).catch(function(){if(seq!==cekSeq)return;a.innerHTML='<span class="text-danger">Gagal terhubung ke server.</span>';$('fBtn').disabled=false})}
 function submitDok(e){e.preventDefault();var f=$('f'),b=$('fBtn'),m=$('fMsg'),file=$('fFile').files[0];if(!file)return;
  b.disabled=true;b.textContent='Mengunggah... mohon tunggu ⏳';m.textContent='';m.className='mt-3 text-center fw-bold text-primary';
  var d={};new FormData(f).forEach(function(v,k){d[k]=v});
  var rd=new FileReader();rd.onload=function(ev){d.fileBase64=ev.target.result.split(',')[1];d.fileName=file.name;d.fileMimeType=file.type;
-  api('uploadDokumen',{data:d}).then(function(r){m.textContent=r.message;m.className='mt-3 text-center fw-bold text-'+(r.success?'success':'danger');if(r.success){f.reset();toggleRev();$('nAlert').innerHTML=''}b.disabled=false;b.textContent='Unggah & Simpan Dokumen'})
+  api('uploadDokumen',{data:d}).then(function(r){m.textContent=r.message;m.className='mt-3 text-center fw-bold text-'+(r.success?'success':'danger');if(r.success){f.reset();[].forEach.call(document.querySelectorAll('#f .auto-mdr'),function(x){x.classList.remove('auto-mdr')});toggleRev();$('nAlert').innerHTML='';$('mAlert').innerHTML=''}b.disabled=false;b.textContent='Unggah & Simpan Dokumen'})
   .catch(function(){m.textContent='Kesalahan koneksi.';m.className='mt-3 text-center fw-bold text-danger';b.disabled=false;b.textContent='Unggah & Simpan Dokumen'})};rd.readAsDataURL(file)}
 
 // --- Daftar & koreksi (HSE)
@@ -134,6 +175,51 @@ function openEdit(no){var d=DOCS.filter(function(x){return x.noDokumen===no})[0]
  bootstrap.Modal.getOrCreateInstance($('mEdit')).show()}
 function saveEdit(){api('editDokumen',{noDokumen:curNo,changes:{judul:$('eJudul').value,perusahaan:$('eEnt').value,kategori:$('eKat').value,departemen:$('eDep').value,standarIso:$('eIso').value,revisiKe:$('eRev').value,tglTerbit:$('eTgl').value,status:$('eSt').value}}).then(function(r){
  $('eMsg').className='fw-bold text-'+(r.success?'success':'danger');$('eMsg').textContent=r.message;if(r.success)setTimeout(function(){bootstrap.Modal.getInstance($('mEdit')).hide();loadList()},900)})}
+
+// --- Rekonsiliasi MDR (HSE)
+var RK=[],RK_GRP={cocok:['Cocok','success'],beda:['Data berbeda','warning'],belum:['Belum diunggah','secondary'],baru:['Tidak ada di MDR','danger']};
+var RK_FIELD={judul:'Judul',kategori:'Kategori',departemen:'Departemen'};
+function loadRekon(){$('rkMsg').textContent='';$('rkB').innerHTML='<tr><td colspan="7" class="text-muted">Memuat data...</td></tr>';
+ api('rekonMDR').then(function(r){
+  if(!r.success){$('rkB').innerHTML='<tr><td colspan="7" class="text-danger">'+esc(r.message||'Gagal memuat data.')+'</td></tr>';return}
+  if(!r.mdrReady){$('rkB').innerHTML='<tr><td colspan="7" class="text-danger">Sheet MDR belum ada. Impor MDR_Import.xlsx ke Google Sheet (nama sheet: MDR).</td></tr>';return}
+  RK=r.items||[];RK.forEach(function(x,i){x._i=i});renderRekon()
+ }).catch(function(){$('rkB').innerHTML='<tr><td colspan="7" class="text-danger">Gagal terhubung ke server.</td></tr>'})}
+function rkKet(x){
+ if(x.grp==='beda')return x.selisih.map(function(s){return RK_FIELD[s.f]+': MDR "'+esc(s.mdr)+'" ≠ portal "'+esc(s.portal)+'"'}).join('<br>');
+ if(x.grp==='belum')return esc([x.kondisiDok,x.ketMDR].filter(Boolean).join(' • '));
+ if(x.grp==='baru')return 'Sudah diunggah, belum ada di MDR';
+ return ''}
+function rkFiltered(){
+ var ent=$('rkEnt').value,g=$('rkGrp').value,q=($('rkQ').value||'').toLowerCase();
+ return RK.filter(function(x){
+  if(ent&&x.perusahaan!==ent)return false;
+  if(g==='belumB'){if(!(x.grp==='belum'&&x.statusMDR==='Berlaku'))return false}
+  else if(g&&x.grp!==g)return false;
+  return !q||(x.noDokumen+' '+x.judul+' '+x.departemen).toLowerCase().indexOf(q)>-1})}
+function setGrp(g){$('rkGrp').value=g;renderRekon()}
+function renderRekon(){
+ var ent=$('rkEnt').value,c={cocok:0,beda:0,belum:0,belumB:0,baru:0};
+ RK.forEach(function(x){if(ent&&x.perusahaan!==ent)return;c[x.grp]++;if(x.grp==='belum'&&x.statusMDR==='Berlaku')c.belumB++});
+ var card=function(k,l,n,cls,sub){return '<div class="col-6 col-md"><div class="sec mb-0 text-center card-rk" onclick="setGrp(\''+k+'\')"><div class="fs-4 fw-bold text-'+cls+'">'+n+'</div><div class="small fw-semibold">'+l+'</div>'+(sub?'<div class="small text-muted">'+sub+'</div>':'')+'</div></div>'};
+ $('rkSum').innerHTML=card('','Total di MDR',c.cocok+c.beda+c.belum,'dark','')+card('cocok','Cocok',c.cocok,'success','')+card('beda','Data berbeda',c.beda,'warning','')+card('belum','Belum diunggah',c.belum,'secondary','Berlaku di MDR: '+c.belumB)+card('baru','Tidak ada di MDR',c.baru,'danger','');
+ var rows=rkFiltered(),LIM=400;
+ $('rkB').innerHTML=rows.slice(0,LIM).map(function(x){var g=RK_GRP[x.grp],act='';
+  if(x.grp==='baru')act='<button class="btn btn-sm btn-outline-danger" onclick="rkSync('+x._i+')">Tambah ke MDR</button>';
+  if(x.grp==='beda')act='<div class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="rkFollow('+x._i+')">Ikuti MDR</button><button class="btn btn-sm btn-outline-secondary" onclick="rkSync('+x._i+')">Ikuti Portal</button></div>';
+  return '<tr><td><span class="badge text-bg-'+g[1]+'">'+g[0]+'</span></td><td class="text-nowrap">'+(x.fileUrl?'<a href="'+esc(x.fileUrl)+'" target="_blank" rel="noopener">'+esc(x.noDokumen)+'</a>':esc(x.noDokumen))+'</td><td>'+esc(x.judul)+'</td><td>'+esc(x.departemen)+'</td><td>'+esc(x.statusMDR||'')+'</td><td class="small">'+rkKet(x)+'</td><td>'+act+'</td></tr>'}).join('')||'<tr><td colspan="7" class="text-muted">Tidak ada data untuk filter ini.</td></tr>';
+ if(rows.length>LIM)$('rkB').innerHTML+='<tr><td colspan="7" class="text-muted small">Menampilkan '+LIM+' dari '+rows.length+' baris. Persempit filter atau ekspor CSV untuk data lengkap.</td></tr>'}
+function rkDone(r){$('rkMsg').className='fw-bold text-'+(r.success?'success':'danger');$('rkMsg').textContent=r.message;if(r.success)loadRekon()}
+function rkSync(i){var x=RK[i];if(!confirm((x.grp==='baru'?'Tambahkan ':'Perbarui MDR untuk ')+x.noDokumen+(x.grp==='baru'?' ke MDR':'')+' mengikuti data portal?'))return;
+ api('syncMDR',{noDokumen:x.noDokumen}).then(rkDone).catch(function(){rkDone({success:false,message:'Gagal terhubung ke server.'})})}
+function rkFollow(i){var x=RK[i],ch={};x.selisih.forEach(function(s){if(s.mdr)ch[s.f]=s.mdr});
+ if(!confirm('Ubah data portal untuk '+x.noDokumen+' mengikuti MDR?'))return;
+ api('editDokumen',{noDokumen:x.noDokumen,changes:ch}).then(rkDone).catch(function(){rkDone({success:false,message:'Gagal terhubung ke server.'})})}
+function rkCsv(){var rows=rkFiltered(),q=function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'};
+ var lines=[['Kelompok','Entitas','No. Dokumen','Judul','Kategori','Departemen','Status MDR','Keterangan']].concat(rows.map(function(x){
+  var k=x.grp==='beda'?x.selisih.map(function(s){return RK_FIELD[s.f]+': MDR "'+s.mdr+'" / portal "'+s.portal+'"'}).join(' | '):x.grp==='belum'?[x.kondisiDok,x.ketMDR].filter(Boolean).join(' • '):x.grp==='baru'?'Sudah diunggah, belum ada di MDR':'';
+  return [RK_GRP[x.grp][0],x.perusahaan,x.noDokumen,x.judul,x.kategori,x.departemen,x.statusMDR||'',k]})).map(function(r){return r.map(q).join(',')});
+ var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='rekonsiliasi_mdr.csv';document.body.appendChild(a);a.click();document.body.removeChild(a)}
 
 // --- User & audit
 var USERS=[];
@@ -148,5 +234,8 @@ function resetPw(i){var u=USERS[i];if(!confirm('Reset password akun "'+u.usernam
 function saveUser(e){e.preventDefault();api('saveUser',{user:{username:$('uU').value.trim(),nama:$('uN').value,role:$('uR').value,departemen:$('uD').value,password:$('uP').value,aktif:$('uA').value==='1'}}).then(function(r){$('uMsg').className='fw-bold text-'+(r.success?'success':'danger');$('uMsg').textContent=r.message;if(r.success){$('uP').value='';loadUsers()}})}
 function loadAudit(){api('listAudit').then(function(r){$('aB').innerHTML=(r.log||[]).map(function(l){return '<tr>'+l.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')})}
 
+// tanda "otomatis dari MDR" hilang begitu field diubah manual
+$('f').addEventListener('input',function(e){e.target.classList.remove('auto-mdr')});
+$('f').addEventListener('change',function(e){e.target.classList.remove('auto-mdr')});
 if(S)start();
 </script></body></html>
