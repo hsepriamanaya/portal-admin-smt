@@ -4,18 +4,61 @@
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-body{background:#f4f7f6;font-family:'Inter',sans-serif;color:#334155}
-.box{background:#fff;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.06);padding:28px}
-.sec{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:16px}
-.sec h6{color:#0ea5e9;font-weight:700;text-transform:uppercase;font-size:.85rem;margin-bottom:14px}
-label{font-size:.85rem;font-weight:600;color:#475569}
-.nav-link{font-weight:600}
+:root{--ink:#16202f;--paper:#f4f5f7;--line:#dfe3ea;--mut:#64748b;--ac:#0f6cbd;--ac-d:#0b5394;--amb:#d97706}
+body{background:var(--paper);font-family:'Inter',sans-serif;color:#2b3648;font-size:.93rem;-webkit-font-smoothing:antialiased}
+label{font-size:.8rem;font-weight:600;color:#3d4a5f;margin-bottom:5px}
+.form-control,.form-select{border-color:#c9d0db;border-radius:8px;padding:.5rem .75rem;transition:border-color .15s,box-shadow .15s,background-color .25s}
+.form-control:focus,.form-select:focus{border-color:var(--ac);box-shadow:0 0 0 .2rem rgba(15,108,189,.16)}
+.btn{border-radius:8px;font-weight:600;transition:background-color .15s,border-color .15s,transform .1s}
+.btn:active{transform:scale(.97)}.btn:disabled{opacity:.55}
+.btn-primary{--bs-btn-bg:var(--ac);--bs-btn-border-color:var(--ac);--bs-btn-hover-bg:var(--ac-d);--bs-btn-hover-border-color:var(--ac-d);--bs-btn-active-bg:var(--ac-d);--bs-btn-disabled-bg:var(--ac)}
+.box{background:#fff;border:1px solid var(--line);border-radius:12px}
+#vLogin{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(180deg,var(--ink) 0,var(--ink) 38%,var(--paper) 38%)}
+#vLogin .box{width:100%;max-width:410px;padding:34px 30px;box-shadow:0 24px 60px -24px rgba(15,23,42,.45)}
+#vApp{max-width:1760px;margin:0 auto;padding:14px 20px}
+#vApp .box{display:grid;grid-template-columns:224px minmax(0,1fr);grid-template-rows:auto 1fr;padding:0;overflow:hidden;min-height:calc(100vh - 28px)}
+.top{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:var(--ink);color:#fff}
+.brand{display:flex;gap:12px;align-items:center}.brand img{height:36px;background:#fff;border-radius:8px;padding:3px}
+.brand b{display:block;font-size:1rem;line-height:1.15}.brand small{color:#94a3b8}
+.avatar{width:34px;height:34px;border-radius:50%;background:#2a3a52;color:#fff;font-weight:700;display:grid;place-items:center;font-size:.78rem}
+.top .btn-outline-secondary{--bs-btn-color:#cbd5e1;--bs-btn-border-color:#41536d;--bs-btn-hover-bg:#243247;--bs-btn-hover-border-color:#41536d;--bs-btn-hover-color:#fff}
+.side{list-style:none;margin:0;padding:16px 12px;border-right:1px solid var(--line);background:#fbfcfd;position:sticky;top:0;align-self:start}
+#tabs .nav-link{display:flex;align-items:center;gap:10px;padding:.6rem .8rem;margin-bottom:3px;border-radius:8px;color:#4b586c;font-weight:600;transition:background-color .15s,color .15s}
+#tabs .nav-link:hover{background:#eef1f5;color:var(--ink)}
+#tabs .nav-link.active{background:#e8eef6;color:var(--ink);box-shadow:inset 3px 0 0 var(--amb)}
+.ic{width:18px;height:18px;flex:none}
+[id^="t-"]{grid-column:2;padding:20px 24px 24px;min-width:0;animation:fin .2s ease both}
+@keyframes fin{from{opacity:0}}
+#f{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"a c" "b c" "b d" "e e" "f f";gap:14px;align-items:start}
+#f>.sec{margin:0}#f>.sec:nth-child(1){grid-area:a}#f>.sec:nth-child(2){grid-area:b}#f>.sec:nth-child(3){grid-area:c}#f>.sec:nth-child(4){grid-area:d}
+#fBtn{grid-area:e;padding:.75rem}#fMsg{grid-area:f;margin:0!important}
+.sec{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:14px}
+.sec h6{color:var(--ink);font-weight:700;font-size:.95rem;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.table-responsive{max-height:calc(100vh - 340px);min-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+#t-daftar .table-responsive{max-height:calc(100vh - 230px)}
+.table{margin:0;--bs-table-hover-bg:#f3f7fb}
+.table thead th{position:sticky;top:0;z-index:2;background:#f3f5f8;font-size:.8rem;font-weight:700;color:#3d4a5f;border-bottom:1px solid var(--line);white-space:nowrap}
+.table td{vertical-align:middle;padding:.55rem .75rem}
+.badge{font-weight:600;padding:.4em .65em}
 .auto-mdr{background:#ecfdf5!important;border-color:#34d399!important}
-.card-rk{cursor:pointer;padding:12px}
-.card-rk:hover{border-color:#0ea5e9}
+.card-rk{cursor:pointer;padding:12px;transition:border-color .15s,background-color .15s}.card-rk:hover{border-color:var(--ac);background:#f7fafd}
+.modal-content{border:0;border-radius:12px}.modal-header{border-bottom:1px solid var(--line)}
+.sk{display:block;height:14px;border-radius:6px;background:linear-gradient(90deg,#edf0f4 25%,#e0e5ec 37%,#edf0f4 63%);background-size:400% 100%;animation:sh 1.2s infinite}
+@keyframes sh{0%{background-position:100% 0}100%{background-position:0 0}}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--amb);z-index:2000;opacity:0;transition:width .35s,opacity .3s}
+body.loading #bar{opacity:1;width:85%;transition:width 8s cubic-bezier(.1,.7,.2,1)}
+#pill{position:fixed;bottom:22px;left:50%;transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:.55rem 1.1rem;border-radius:999px;display:flex;gap:10px;align-items:center;font-weight:600;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:2000;box-shadow:0 10px 28px rgba(15,23,42,.3)}
+body.writing #pill{opacity:1;transform:translate(-50%,0)}
+body.writing #vApp .box,body.writing .modal-content{pointer-events:none;cursor:progress}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:rot .7s linear infinite}@keyframes rot{to{transform:rotate(360deg)}}
+#toasts{position:fixed;top:16px;right:16px;z-index:2100;display:flex;flex-direction:column;gap:8px;max-width:380px}
+.toast-i{background:#fff;border:1px solid var(--line);border-left:4px solid #16a34a;padding:.7rem 1rem;border-radius:8px;box-shadow:0 12px 30px rgba(15,23,42,.16);font-weight:600;animation:tin .22s ease both;transition:opacity .3s,transform .3s}
+.toast-i.err{border-left-color:#dc2626}.toast-i.out{opacity:0;transform:translateX(16px)}@keyframes tin{from{opacity:0;transform:translateX(16px)}}
+@media(max-width:991px){#vApp{padding:8px}#vApp .box{grid-template-columns:1fr}.side{display:flex;gap:6px;overflow-x:auto;position:static;border-right:0;border-bottom:1px solid var(--line);padding:10px 12px}#tabs li{flex:none}[id^="t-"]{grid-column:1;padding:14px}#f{grid-template-columns:1fr;grid-template-areas:"a" "b" "c" "d" "e" "f"}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head><body>
 <!-- LOGIN -->
-<div id="vLogin" class="container py-5" style="max-width:420px"><div class="box text-center">
+<div id="vLogin"><div class="box text-center">
 <img src="https://lh3.googleusercontent.com/u/0/d/1dKSdWBIHzzWDTfnquufOammtyuimcZ7A" height="70" class="mb-3" alt="Logo">
 <h5 class="fw-bold">Portal Admin Document Control</h5><p class="text-muted small">Masuk dengan akun yang diberikan Admin HSE</p>
 <form onsubmit="doLogin(event)" class="text-start">
@@ -24,11 +67,10 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <button class="btn btn-primary w-100" id="lb">Masuk</button><div id="lm" class="text-danger small fw-bold mt-3 text-center"></div></form></div></div>
 
 <!-- APP -->
-<div id="vApp" class="container py-4" style="max-width:1000px;display:none"><div class="box">
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-<div><h5 class="fw-bold mb-0">Portal Admin Document Control</h5><small class="text-muted" id="who"></small></div>
-<button class="btn btn-outline-secondary btn-sm" onclick="logout()">Keluar</button></div>
-<ul class="nav nav-tabs mb-3" id="tabs"></ul>
+<div id="vApp" style="display:none"><div class="box">
+<header class="top"><div class="brand"><img src="https://lh3.googleusercontent.com/u/0/d/1dKSdWBIHzzWDTfnquufOammtyuimcZ7A" alt=""><div><b>Document Control</b><small id="who"></small></div></div>
+<div class="d-flex align-items-center gap-3"><span class="avatar" id="av"></span><button class="btn btn-outline-secondary btn-sm" onclick="logout()">Keluar</button></div></header>
+<ul class="side" id="tabs"></ul>
 
 <!-- TAB INPUT -->
 <div id="t-input"><form id="f" onsubmit="submitDok(event)">
@@ -51,7 +93,7 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <button class="btn btn-primary w-100" id="fBtn">Unggah & Simpan Dokumen</button><div id="fMsg" class="mt-3 text-center fw-bold"></div></form></div>
 
 <!-- TAB DAFTAR / KOREKSI -->
-<div id="t-daftar" style="display:none"><input class="form-control mb-3" placeholder="Cari nomor / judul / departemen..." oninput="renderList(this.value)">
+<div id="t-daftar" style="display:none"><input class="form-control mb-3" placeholder="Cari nomor / judul / departemen..." oninput="dList(this.value)">
 <div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>No. Dokumen</th><th>Judul</th><th>Kategori</th><th>Dept.</th><th>Standar</th><th>Rev</th><th>Status</th><th></th></tr></thead><tbody id="lb2"></tbody></table></div></div>
 
 <!-- TAB REKONSILIASI MDR -->
@@ -62,7 +104,7 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <select id="rkEnt" class="form-select w-auto" onchange="renderRekon()"></select>
 <select id="rkGrp" class="form-select w-auto" onchange="renderRekon()">
 <option value="">Semua kelompok</option><option value="belumB">Berlaku di MDR, belum diunggah</option><option value="belum">Belum diunggah (semua)</option><option value="baru">Tidak ada di MDR</option><option value="beda">Data berbeda</option><option value="cocok">Cocok</option></select>
-<input id="rkQ" class="form-control w-auto flex-grow-1" placeholder="Cari nomor / judul / departemen..." oninput="renderRekon()">
+<input id="rkQ" class="form-control w-auto flex-grow-1" placeholder="Cari nomor / judul / departemen..." oninput="dRk()">
 <button class="btn btn-outline-secondary" onclick="rkCsv()">Ekspor CSV</button></div>
 <div id="rkMsg" class="fw-bold mb-2"></div>
 <div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>Kelompok</th><th>No. Dokumen</th><th>Judul</th><th>Dept.</th><th>Status MDR</th><th>Keterangan</th><th></th></tr></thead><tbody id="rkB"></tbody></table></div></div>
@@ -73,7 +115,7 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <select id="mdEnt" class="form-select w-auto" onchange="renderMdr()"></select>
 <select id="mdDep" class="form-select w-auto" onchange="renderMdr()"></select>
 <select id="mdKat" class="form-select w-auto" onchange="renderMdr()"></select>
-<input id="mdQ" class="form-control w-auto flex-grow-1" placeholder="Cari nomor / judul..." oninput="renderMdr()">
+<input id="mdQ" class="form-control w-auto flex-grow-1" placeholder="Cari nomor / judul..." oninput="dMd()">
 <button class="btn btn-primary" onclick="openMdr(-1)">+ Tambah Dokumen</button></div>
 <div id="mdMsg" class="fw-bold mb-1"></div><div id="mdCount" class="small text-muted mb-2"></div>
 <div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>No. Dokumen</th><th>Judul</th><th>Kategori</th><th>Dept.</th><th>Status MDR</th><th>Portal</th><th></th></tr></thead><tbody id="mdB"></tbody></table></div></div>
@@ -126,6 +168,7 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <div id="eMsg" class="fw-bold"></div></div>
 <div class="modal-footer"><button class="btn btn-primary" onclick="saveEdit()">Simpan Koreksi</button></div></div></div></div>
 
+<div id="bar"></div><div id="toasts"></div><div id="pill"><span class="spin"></span><span id="pillT"></span></div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 var API = "https://script.google.com/macros/s/AKfycbylR3zjgPuWMG8jkw83idpNFF-hkf6a-CVJtpV5mSizuVy7f81Cw8pddx3yMh4VqaDHGQ/exec"; // satu URL untuk admin & karyawan
@@ -136,7 +179,15 @@ var S = JSON.parse(sessionStorage.getItem('sess') || 'null'), DOCS = [], curNo =
 var $ = function(i){return document.getElementById(i)};
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function opts(list, first){return (first?'<option value="">-- Pilih --</option>':'')+list.map(function(x){return Array.isArray(x)?'<option value="'+x[0]+'">'+x[1]+'</option>':'<option>'+esc(x)+'</option>'}).join('')}
-function api(action, d){return fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action:action,token:S&&S.token},d||{}))}).then(function(r){return r.json()}).then(function(r){if(r.code==='AUTH'){logout(true)}return r})}
+var WR={uploadDokumen:'Mengunggah dokumen…',editDokumen:'Menyimpan koreksi…',syncMDR:'Memperbarui MDR…',mdrSave:'Menyimpan perubahan MDR…',mdrDelete:'Menghapus dari MDR…',saveUser:'Menyimpan pengguna…'},busyN=0;
+function fin(w){busyN--;document.body.classList.toggle('loading',busyN>0);if(w)document.body.classList.remove('writing')}
+function toast(m,ok){var t=document.createElement('div');t.className='toast-i'+(ok?'':' err');t.textContent=m;$('toasts').appendChild(t);setTimeout(function(){t.classList.add('out');setTimeout(function(){t.remove()},300)},ok?3500:6000)}
+function skel(c,n){var td='';for(var i=0;i<c;i++)td+='<td><i class="sk"></i></td>';return Array((n||6)+1).join('<tr>'+td+'</tr>')}
+function debounce(f,t){var h;return function(){var a=arguments;clearTimeout(h);h=setTimeout(function(){f.apply(null,a)},t||160)}}
+var dList=debounce(function(q){renderList(q)}),dRk=debounce(function(){renderRekon()}),dMd=debounce(function(){renderMdr()});
+var IC={};[['input','M12 16V4m0 0-4 4m4-4 4 4M4 20h16'],['daftar','M4 6h16M4 12h16M4 18h10'],['rekon','M4 12l5 5L20 6'],['mdr','M4 20h4L19 9l-4-4L4 16v4z'],['user','M16 19v-1a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v1M12 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6'],['audit','M12 8v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0']].forEach(function(x){IC[x[0]]='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+x[1]+'"/></svg>'});
+function api(action,d){var w=WR[action];busyN++;document.body.classList.add('loading');if(w){$('pillT').textContent=w;document.body.classList.add('writing')}
+ return fetch(API,{method:'POST',body:JSON.stringify(Object.assign({action:action,token:S&&S.token},d||{}))}).then(function(r){return r.json()}).then(function(r){if(r.code==='AUTH'){logout(true)}if(w&&r.message)toast(r.message,r.success);fin(w);return r},function(e){fin(w);if(w)toast('Gagal terhubung ke server. Periksa koneksi lalu coba lagi.',false);throw e})}
 
 function doLogin(e){e.preventDefault();$('lb').disabled=true;$('lm').textContent='';
  api('login',{username:$('lu').value.trim(),password:$('lp').value}).then(function(r){$('lb').disabled=false;
@@ -146,7 +197,7 @@ function logout(silent){if(S&&!silent)api('logout');S=null;sessionStorage.remove
 
 function start(){
  $('vLogin').style.display='none';$('vApp').style.display='block';
- var u=S.user,hse=u.role==='HSE';$('who').textContent=u.nama+' • '+u.role+(hse?'':' • '+u.departemen);
+ var u=S.user,hse=u.role==='HSE';$('who').textContent=u.nama+' • '+u.role+(hse?'':' • '+u.departemen);$('av').textContent=(u.nama||u.username||'?').split(' ').map(function(w){return w[0]}).slice(0,2).join('').toUpperCase();
  $('fEnt').innerHTML=opts(ENT,1);$('fKat').innerHTML=opts(KAT,1);$('fIso').innerHTML=opts(ISO,1);$('fSt').innerHTML=opts(ST,1);
  $('fDep').innerHTML=hse?opts(DEPT,1):opts([u.departemen]);
  $('eEnt').innerHTML=opts(ENT);$('eKat').innerHTML=opts(KAT);$('eDep').innerHTML=opts(DEPT);$('eIso').innerHTML=opts(ISO);$('eSt').innerHTML=opts(ST);$('uD').innerHTML=opts(DEPT);
@@ -160,7 +211,7 @@ function start(){
  if(hse||ed)T.push(['rekon','Rekonsiliasi MDR']);
  if(ed)T.push(['mdr','Kelola MDR']);
  if(hse){T.push(['user','Pengguna']);T.push(['audit','Audit Log'])}
- $('tabs').innerHTML=T.map(function(t,i){return '<li class="nav-item"><a href="#" class="nav-link'+(i?'':' active')+'" onclick="tab(\''+t[0]+'\',this);return false">'+t[1]+'</a></li>'}).join('');
+ $('tabs').innerHTML=T.map(function(t,i){return '<li class="nav-item"><a href="#" class="nav-link'+(i?'':' active')+'" onclick="tab(\''+t[0]+'\',this);return false">'+(IC[t[0]]||'')+'<span>'+t[1]+'</span></a></li>'}).join('');
  tab('input');toggleRev()}
 function tab(n,el){['input','daftar','rekon','mdr','user','audit'].forEach(function(x){var d=$('t-'+x);if(d)d.style.display=x===n?'block':'none'});
  if(el){[].forEach.call(document.querySelectorAll('#tabs .nav-link'),function(a){a.classList.remove('active')});el.classList.add('active')}
@@ -204,7 +255,7 @@ function submitDok(e){e.preventDefault();var f=$('f'),b=$('fBtn'),m=$('fMsg'),fi
   .catch(function(){m.textContent='Kesalahan koneksi.';m.className='mt-3 text-center fw-bold text-danger';b.disabled=false;b.textContent='Unggah & Simpan Dokumen'})};rd.readAsDataURL(file)}
 
 // --- Daftar & koreksi (HSE)
-function loadList(){$('lb2').innerHTML='<tr><td colspan="8" class="text-muted">Memuat data...</td></tr>';api('listDokumen').then(function(r){if(!r.docs){$('lb2').innerHTML='<tr><td colspan="8" class="text-danger">'+esc(r.message||'Gagal memuat data.')+'</td></tr>';return}DOCS=r.docs;renderList('')}).catch(function(e){$('lb2').innerHTML='<tr><td colspan="8" class="text-danger">Gagal terhubung ke server.</td></tr>'})}
+function loadList(){$('lb2').innerHTML=skel(8);api('listDokumen').then(function(r){if(!r.docs){$('lb2').innerHTML='<tr><td colspan="8" class="text-danger">'+esc(r.message||'Gagal memuat data.')+'</td></tr>';return}DOCS=r.docs;renderList('')}).catch(function(e){$('lb2').innerHTML='<tr><td colspan="8" class="text-danger">Gagal terhubung ke server.</td></tr>'})}
 function renderList(q){q=(q||'').toLowerCase();$('lb2').innerHTML=DOCS.filter(function(d){return (d.noDokumen+d.judul+d.departemen).toLowerCase().indexOf(q)>-1}).map(function(d){
  return '<tr><td>'+esc(d.noDokumen)+'</td><td>'+esc(d.judul)+'</td><td>'+esc(d.kategori)+'</td><td>'+esc(d.departemen)+'</td><td>'+esc(d.standarIso)+'</td><td>'+esc(d.revisiKe)+'</td><td>'+esc(d.status)+'</td><td><button class="btn btn-sm btn-outline-primary" onclick="openEdit(\''+esc(d.noDokumen).replace(/'/g,"\\'")+'\')">Koreksi</button></td></tr>'}).join('')}
 function openEdit(no){var d=DOCS.filter(function(x){return x.noDokumen===no})[0];curNo=no;$('eT').textContent='Koreksi: '+no;$('eMsg').textContent='';
@@ -216,7 +267,7 @@ function saveEdit(){api('editDokumen',{noDokumen:curNo,changes:{judul:$('eJudul'
 // --- Rekonsiliasi MDR (HSE)
 var RK=[],RK_GRP={cocok:['Cocok','success'],beda:['Data berbeda','warning'],belum:['Belum diunggah','secondary'],baru:['Tidak ada di MDR','danger']};
 var RK_FIELD={judul:'Judul',kategori:'Kategori',departemen:'Departemen'};
-function loadRekon(){$('rkMsg').textContent='';$('rkB').innerHTML='<tr><td colspan="7" class="text-muted">Memuat data...</td></tr>';
+function loadRekon(){$('rkMsg').textContent='';$('rkB').innerHTML=skel(7);
  api('rekonMDR').then(function(r){
   if(!r.success){$('rkB').innerHTML='<tr><td colspan="7" class="text-danger">'+esc(r.message||'Gagal memuat data.')+'</td></tr>';return}
   if(!r.mdrReady){$('rkB').innerHTML='<tr><td colspan="7" class="text-danger">Sheet MDR belum ada. Impor MDR_Import.xlsx ke Google Sheet (nama sheet: MDR).</td></tr>';return}
@@ -261,7 +312,7 @@ function rkCsv(){var rows=rkFiltered(),q=function(v){return '"'+String(v==null?'
 
 // --- Kelola MDR (khusus staff Document Control)
 var MD=[],mdOld='';
-function loadMdr(){$('mdMsg').textContent='';$('mdB').innerHTML='<tr><td colspan="7" class="text-muted">Memuat data...</td></tr>';
+function loadMdr(){$('mdMsg').textContent='';$('mdB').innerHTML=skel(7);
  api('mdrList').then(function(r){
   if(!r.success){$('mdB').innerHTML='<tr><td colspan="7" class="text-danger">'+esc(r.message||'Gagal memuat data.')+'</td></tr>';return}
   if(!r.mdrReady){$('mdB').innerHTML='<tr><td colspan="7" class="text-danger">Sheet MDR belum ada. Impor MDR_Import.xlsx ke Google Sheet (nama sheet: MDR).</td></tr>';return}
@@ -295,7 +346,7 @@ function delMdr(i){var x=MD[i];
 // --- User & audit
 var USERS=[];
 function isAktif(u){return u.aktif===true||u.aktif==='TRUE'}
-function loadUsers(){api('listUsers').then(function(r){USERS=r.users||[];$('uB').innerHTML=USERS.map(function(u,i){return '<tr><td>'+esc(u.username)+'</td><td>'+esc(u.nama)+'</td><td>'+esc(u.role)+'</td><td>'+esc(u.departemen)+'</td><td>'+(isAktif(u)?'Ya':'Tidak')+'</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-secondary me-1" onclick="editUser('+i+')">Ubah</button><button class="btn btn-sm btn-outline-danger" onclick="resetPw('+i+')">Reset Password</button></td></tr>'}).join('')})}
+function loadUsers(){$('uB').innerHTML=skel(6,4);api('listUsers').then(function(r){USERS=r.users||[];$('uB').innerHTML=USERS.map(function(u,i){return '<tr><td>'+esc(u.username)+'</td><td>'+esc(u.nama)+'</td><td>'+esc(u.role)+'</td><td>'+esc(u.departemen)+'</td><td>'+(isAktif(u)?'Ya':'Tidak')+'</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-secondary me-1" onclick="editUser('+i+')">Ubah</button><button class="btn btn-sm btn-outline-danger" onclick="resetPw('+i+')">Reset Password</button></td></tr>'}).join('')})}
 function editUser(i){var u=USERS[i];$('uU').value=u.username;$('uN').value=u.nama;$('uR').value=u.role;$('uD').value=u.departemen;$('uA').value=isAktif(u)?'1':'0';$('uP').value='';window.scrollTo(0,0)}
 function genPw(){var c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=new Uint32Array(10);crypto.getRandomValues(a);return Array.prototype.map.call(a,function(x){return c[x%c.length]}).join('')}
 function resetPw(i){var u=USERS[i];if(!confirm('Reset password akun "'+u.username+'"? Password lama tidak berlaku lagi.'))return;var pw=genPw();
@@ -303,7 +354,7 @@ function resetPw(i){var u=USERS[i];if(!confirm('Reset password akun "'+u.usernam
   if(!r.success){m.className='fw-bold text-danger';m.textContent=r.message;return}
   m.className='fw-bold text-success';m.innerHTML='Password sementara untuk <b>'+esc(u.username)+'</b>: <code style="font-size:1.1rem">'+pw+'</code> <button class="btn btn-sm btn-outline-primary ms-2" onclick="navigator.clipboard.writeText(\''+pw+'\');this.textContent=\'Tersalin ✓\'">Salin</button><div class="small text-muted fw-normal">Berikan ke pemilik akun lewat jalur aman. Password ini hanya tampil sekali.</div>';m.scrollIntoView({block:'center'})})}
 function saveUser(e){e.preventDefault();api('saveUser',{user:{username:$('uU').value.trim(),nama:$('uN').value,role:$('uR').value,departemen:$('uD').value,password:$('uP').value,aktif:$('uA').value==='1'}}).then(function(r){$('uMsg').className='fw-bold text-'+(r.success?'success':'danger');$('uMsg').textContent=r.message;if(r.success){$('uP').value='';loadUsers()}})}
-function loadAudit(){api('listAudit').then(function(r){$('aB').innerHTML=(r.log||[]).map(function(l){return '<tr>'+l.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')})}
+function loadAudit(){$('aB').innerHTML=skel(5);api('listAudit').then(function(r){$('aB').innerHTML=(r.log||[]).map(function(l){return '<tr>'+l.map(function(c){return '<td>'+esc(c)+'</td>'}).join('')+'</tr>'}).join('')})}
 
 // tanda "otomatis dari MDR" hilang begitu field diubah manual
 $('f').addEventListener('input',function(e){e.target.classList.remove('auto-mdr')});
