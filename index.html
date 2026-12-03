@@ -56,6 +56,7 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 
 <!-- TAB REKONSILIASI MDR -->
 <div id="t-rekon" style="display:none">
+<div id="rkNote" class="small text-muted mb-2"></div>
 <div class="row g-2 mb-3" id="rkSum"></div>
 <div class="d-flex flex-wrap gap-2 mb-2">
 <select id="rkEnt" class="form-select w-auto" onchange="renderRekon()"></select>
@@ -65,6 +66,17 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <button class="btn btn-outline-secondary" onclick="rkCsv()">Ekspor CSV</button></div>
 <div id="rkMsg" class="fw-bold mb-2"></div>
 <div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>Kelompok</th><th>No. Dokumen</th><th>Judul</th><th>Dept.</th><th>Status MDR</th><th>Keterangan</th><th></th></tr></thead><tbody id="rkB"></tbody></table></div></div>
+
+<!-- TAB KELOLA MDR (khusus staff Document Control) -->
+<div id="t-mdr" style="display:none">
+<div class="d-flex flex-wrap gap-2 mb-2">
+<select id="mdEnt" class="form-select w-auto" onchange="renderMdr()"></select>
+<select id="mdDep" class="form-select w-auto" onchange="renderMdr()"></select>
+<select id="mdKat" class="form-select w-auto" onchange="renderMdr()"></select>
+<input id="mdQ" class="form-control w-auto flex-grow-1" placeholder="Cari nomor / judul..." oninput="renderMdr()">
+<button class="btn btn-primary" onclick="openMdr(-1)">+ Tambah Dokumen</button></div>
+<div id="mdMsg" class="fw-bold mb-1"></div><div id="mdCount" class="small text-muted mb-2"></div>
+<div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead class="table-light"><tr><th>No. Dokumen</th><th>Judul</th><th>Kategori</th><th>Dept.</th><th>Status MDR</th><th>Portal</th><th></th></tr></thead><tbody id="mdB"></tbody></table></div></div>
 
 <!-- TAB USER -->
 <div id="t-user" style="display:none"><form onsubmit="saveUser(event)" class="row g-2 mb-3 sec">
@@ -81,6 +93,23 @@ label{font-size:.85rem;font-weight:600;color:#475569}
 <!-- TAB AUDIT -->
 <div id="t-audit" style="display:none"><div class="table-responsive"><table class="table table-sm"><thead><tr><th>Waktu</th><th>User</th><th>Aksi</th><th>Dokumen</th><th>Detail</th></tr></thead><tbody id="aB"></tbody></table></div></div>
 </div></div>
+
+<!-- MODAL MDR -->
+<div class="modal fade" id="mMdr" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h6 class="modal-title" id="mmT"></h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
+<div class="modal-body row g-3">
+<div class="col-md-4"><label>Entitas</label><select class="form-select" id="mmEnt"></select></div>
+<div class="col-md-8"><label>Nomor Dokumen</label><input class="form-control" id="mmNo" placeholder="P-DP-TL-HSE-01"></div>
+<div class="col-12"><label>Judul</label><input class="form-control" id="mmJudul"></div>
+<div class="col-md-4"><label>Kategori</label><select class="form-select" id="mmKat"></select></div>
+<div class="col-md-8"><label>Departemen</label><select class="form-select" id="mmDep"></select></div>
+<div class="col-md-4"><label>Referensi Standar</label><select class="form-select" id="mmIso"></select></div>
+<div class="col-md-4"><label>Status MDR</label><select class="form-select" id="mmSt"><option value="">(Belum terbit)</option><option>Berlaku</option><option>Draft</option></select></div>
+<div class="col-md-4"><label>Kondisi Dokumen</label><select class="form-select" id="mmKond"><option value="">(Tidak diisi)</option><option>Existing</option><option>Draft</option><option>Hanya Judul</option></select></div>
+<div class="col-12"><label>Keterangan</label><input class="form-control" id="mmKet" placeholder="mis. File Tidak Ada"></div>
+<div class="col-12" id="mmPortalWrap" style="display:none"><div class="form-check"><input class="form-check-input" type="checkbox" id="mmPortal" checked><label class="form-check-label fw-normal" for="mmPortal">Dokumen ini sudah diunggah di portal. Jika nomor diubah, ikut ubah nomor di Daftar Induk dan Riwayat Revisi.</label></div></div>
+<div class="col-12 small text-muted">Setiap perubahan MDR dicatat di Audit Log (siapa, kapan, nilai lama → baru).</div>
+<div id="mmMsg" class="fw-bold"></div></div>
+<div class="modal-footer"><button class="btn btn-primary" onclick="saveMdr()">Simpan</button></div></div></div></div>
 
 <!-- MODAL KOREKSI -->
 <div class="modal fade" id="mEdit" tabindex="-1"><div class="modal-dialog modal-lg"><div class="modal-content"><div class="modal-header"><h6 class="modal-title" id="eT"></h6><button class="btn-close" data-bs-dismiss="modal"></button></div>
@@ -122,12 +151,20 @@ function start(){
  $('fDep').innerHTML=hse?opts(DEPT,1):opts([u.departemen]);
  $('eEnt').innerHTML=opts(ENT);$('eKat').innerHTML=opts(KAT);$('eDep').innerHTML=opts(DEPT);$('eIso').innerHTML=opts(ISO);$('eSt').innerHTML=opts(ST);$('uD').innerHTML=opts(DEPT);
  $('rkEnt').innerHTML='<option value="">Semua entitas</option>'+opts(ENT);
- var T=[['input','Upload Dokumen']].concat(hse?[['daftar','Daftar & Koreksi'],['rekon','Rekonsiliasi MDR'],['user','Pengguna'],['audit','Audit Log']]:[]);
+ var ed=!!u.mdrEditor;
+ $('mdEnt').innerHTML='<option value="">Semua entitas</option>'+opts(ENT);$('mdDep').innerHTML='<option value="">Semua departemen</option>'+opts(DEPT);$('mdKat').innerHTML='<option value="">Semua kategori</option>'+opts(KAT);
+ $('mmEnt').innerHTML=opts(ENT);$('mmKat').innerHTML=opts(KAT);$('mmDep').innerHTML=opts(DEPT);$('mmIso').innerHTML='<option value="">(Tidak diisi)</option>'+opts(ISO);
+ $('rkNote').textContent=ed?'':'Tampilan untuk pemantauan. Perubahan isi MDR hanya dapat dilakukan staff Document Control.';
+ var T=[['input','Upload Dokumen']];
+ if(hse)T.push(['daftar','Daftar & Koreksi']);
+ if(hse||ed)T.push(['rekon','Rekonsiliasi MDR']);
+ if(ed)T.push(['mdr','Kelola MDR']);
+ if(hse){T.push(['user','Pengguna']);T.push(['audit','Audit Log'])}
  $('tabs').innerHTML=T.map(function(t,i){return '<li class="nav-item"><a href="#" class="nav-link'+(i?'':' active')+'" onclick="tab(\''+t[0]+'\',this);return false">'+t[1]+'</a></li>'}).join('');
  tab('input');toggleRev()}
-function tab(n,el){['input','daftar','rekon','user','audit'].forEach(function(x){var d=$('t-'+x);if(d)d.style.display=x===n?'block':'none'});
+function tab(n,el){['input','daftar','rekon','mdr','user','audit'].forEach(function(x){var d=$('t-'+x);if(d)d.style.display=x===n?'block':'none'});
  if(el){[].forEach.call(document.querySelectorAll('#tabs .nav-link'),function(a){a.classList.remove('active')});el.classList.add('active')}
- if(n==='daftar')loadList();if(n==='rekon')loadRekon();if(n==='user')loadUsers();if(n==='audit')loadAudit()}
+ if(n==='daftar')loadList();if(n==='rekon')loadRekon();if(n==='mdr')loadMdr();if(n==='user')loadUsers();if(n==='audit')loadAudit()}
 
 function toggleRev(){var r=$('fJenis').value==='Revisi';$('dRev').style.display=r?'block':'none';$('dKet').style.display=r?'block':'none';$('fKet').required=r;if(!r)$('fRev').value=0;else if(+$('fRev').value===0)$('fRev').value=1;cek()}
 
@@ -205,8 +242,9 @@ function renderRekon(){
  $('rkSum').innerHTML=card('','Total di MDR',c.cocok+c.beda+c.belum,'dark','')+card('cocok','Cocok',c.cocok,'success','')+card('beda','Data berbeda',c.beda,'warning','')+card('belum','Belum diunggah',c.belum,'secondary','Berlaku di MDR: '+c.belumB)+card('baru','Tidak ada di MDR',c.baru,'danger','');
  var rows=rkFiltered(),LIM=400;
  $('rkB').innerHTML=rows.slice(0,LIM).map(function(x){var g=RK_GRP[x.grp],act='';
-  if(x.grp==='baru')act='<button class="btn btn-sm btn-outline-danger" onclick="rkSync('+x._i+')">Tambah ke MDR</button>';
-  if(x.grp==='beda')act='<div class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="rkFollow('+x._i+')">Ikuti MDR</button><button class="btn btn-sm btn-outline-secondary" onclick="rkSync('+x._i+')">Ikuti Portal</button></div>';
+  var hse=S.user.role==='HSE',ed=!!S.user.mdrEditor;
+  if(x.grp==='baru'&&ed)act='<button class="btn btn-sm btn-outline-danger" onclick="rkSync('+x._i+')">Tambah ke MDR</button>';
+  if(x.grp==='beda')act='<div class="text-nowrap">'+(hse?'<button class="btn btn-sm btn-outline-primary me-1" onclick="rkFollow('+x._i+')">Ikuti MDR</button>':'')+(ed?'<button class="btn btn-sm btn-outline-secondary" onclick="rkSync('+x._i+')">Ikuti Portal</button>':'')+'</div>';
   return '<tr><td><span class="badge text-bg-'+g[1]+'">'+g[0]+'</span></td><td class="text-nowrap">'+(x.fileUrl?'<a href="'+esc(x.fileUrl)+'" target="_blank" rel="noopener">'+esc(x.noDokumen)+'</a>':esc(x.noDokumen))+'</td><td>'+esc(x.judul)+'</td><td>'+esc(x.departemen)+'</td><td>'+esc(x.statusMDR||'')+'</td><td class="small">'+rkKet(x)+'</td><td>'+act+'</td></tr>'}).join('')||'<tr><td colspan="7" class="text-muted">Tidak ada data untuk filter ini.</td></tr>';
  if(rows.length>LIM)$('rkB').innerHTML+='<tr><td colspan="7" class="text-muted small">Menampilkan '+LIM+' dari '+rows.length+' baris. Persempit filter atau ekspor CSV untuk data lengkap.</td></tr>'}
 function rkDone(r){$('rkMsg').className='fw-bold text-'+(r.success?'success':'danger');$('rkMsg').textContent=r.message;if(r.success)loadRekon()}
@@ -220,6 +258,39 @@ function rkCsv(){var rows=rkFiltered(),q=function(v){return '"'+String(v==null?'
   var k=x.grp==='beda'?x.selisih.map(function(s){return RK_FIELD[s.f]+': MDR "'+s.mdr+'" / portal "'+s.portal+'"'}).join(' | '):x.grp==='belum'?[x.kondisiDok,x.ketMDR].filter(Boolean).join(' • '):x.grp==='baru'?'Sudah diunggah, belum ada di MDR':'';
   return [RK_GRP[x.grp][0],x.perusahaan,x.noDokumen,x.judul,x.kategori,x.departemen,x.statusMDR||'',k]})).map(function(r){return r.map(q).join(',')});
  var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='rekonsiliasi_mdr.csv';document.body.appendChild(a);a.click();document.body.removeChild(a)}
+
+// --- Kelola MDR (khusus staff Document Control)
+var MD=[],mdOld='';
+function loadMdr(){$('mdMsg').textContent='';$('mdB').innerHTML='<tr><td colspan="7" class="text-muted">Memuat data...</td></tr>';
+ api('mdrList').then(function(r){
+  if(!r.success){$('mdB').innerHTML='<tr><td colspan="7" class="text-danger">'+esc(r.message||'Gagal memuat data.')+'</td></tr>';return}
+  if(!r.mdrReady){$('mdB').innerHTML='<tr><td colspan="7" class="text-danger">Sheet MDR belum ada. Impor MDR_Import.xlsx ke Google Sheet (nama sheet: MDR).</td></tr>';return}
+  MD=r.items||[];MD.forEach(function(x,i){x._i=i});renderMdr()
+ }).catch(function(){$('mdB').innerHTML='<tr><td colspan="7" class="text-danger">Gagal terhubung ke server.</td></tr>'})}
+function renderMdr(){
+ var ent=$('mdEnt').value,dep=$('mdDep').value,kat=$('mdKat').value,q=($('mdQ').value||'').toLowerCase(),LIM=300;
+ var rows=MD.filter(function(x){return(!ent||x.perusahaan===ent)&&(!dep||x.departemen===dep)&&(!kat||x.kategori===kat)&&(!q||(x.noDokumen+' '+x.judul).toLowerCase().indexOf(q)>-1)});
+ $('mdCount').textContent=rows.length+' dari '+MD.length+' dokumen';
+ $('mdB').innerHTML=rows.slice(0,LIM).map(function(x){return '<tr><td class="text-nowrap">'+esc(x.noDokumen)+'</td><td>'+esc(x.judul)+'</td><td>'+esc(x.kategori)+'</td><td>'+esc(x.departemen)+'</td><td>'+esc(x.statusMDR||'')+'</td><td>'+(x.diPortal?'<span class="badge text-bg-success">Sudah diunggah</span>':'<span class="text-muted">-</span>')+'</td><td class="text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" onclick="openMdr('+x._i+')">Ubah</button><button class="btn btn-sm btn-outline-danger" onclick="delMdr('+x._i+')">Hapus</button></td></tr>'}).join('')||'<tr><td colspan="7" class="text-muted">Tidak ada data untuk filter ini.</td></tr>';
+ if(rows.length>LIM)$('mdB').innerHTML+='<tr><td colspan="7" class="text-muted small">Menampilkan '+LIM+' dari '+rows.length+' baris. Persempit filter untuk melihat sisanya.</td></tr>'}
+function openMdr(i){var x=i<0?null:MD[i];mdOld=x?x.noDokumen:'';
+ $('mmT').textContent=x?'Ubah MDR: '+x.noDokumen:'Tambah Dokumen ke MDR';$('mmMsg').textContent='';
+ $('mmEnt').value=x?x.perusahaan:($('mdEnt').value||ENT[0][0]);$('mmNo').value=x?x.noDokumen:'';$('mmJudul').value=x?x.judul:'';
+ $('mmKat').value=x?x.kategori:KAT[0];$('mmDep').value=x?x.departemen:($('mdDep').value||DEPT[0]);
+ $('mmIso').value=x?x.standarIso:'';$('mmSt').value=x?x.statusMDR:'';$('mmKond').value=x?x.kondisiDok:'';$('mmKet').value=x?x.ketMDR:'';
+ $('mmPortal').checked=true;$('mmPortalWrap').style.display=x&&x.diPortal?'block':'none';
+ bootstrap.Modal.getOrCreateInstance($('mMdr')).show()}
+function saveMdr(){
+ var d={perusahaan:$('mmEnt').value,noDokumen:$('mmNo').value.trim(),judul:$('mmJudul').value.trim(),kategori:$('mmKat').value,departemen:$('mmDep').value,standarIso:$('mmIso').value,statusMDR:$('mmSt').value,kondisiDok:$('mmKond').value,ketMDR:$('mmKet').value.trim()};
+ if(!d.noDokumen||!d.judul){$('mmMsg').className='fw-bold text-danger';$('mmMsg').textContent='Nomor dan judul wajib diisi.';return}
+ if(d.noDokumen.toUpperCase().indexOf('-'+d.perusahaan+'-')<0&&!confirm('Nomor tidak memuat kode entitas "-'+d.perusahaan+'-". Tetap simpan?'))return;
+ api('mdrSave',{mode:mdOld?'edit':'add',oldNo:mdOld,data:d,ikutPortal:$('mmPortal').checked&&$('mmPortalWrap').style.display!=='none'}).then(function(r){
+  $('mmMsg').className='fw-bold text-'+(r.success?'success':'danger');$('mmMsg').textContent=r.message;
+  if(r.success)setTimeout(function(){bootstrap.Modal.getInstance($('mMdr')).hide();$('mdMsg').className='fw-bold text-success';$('mdMsg').textContent=r.message;loadMdr()},700)
+ }).catch(function(){$('mmMsg').className='fw-bold text-danger';$('mmMsg').textContent='Gagal terhubung ke server.'})}
+function delMdr(i){var x=MD[i];
+ if(!confirm('Hapus '+x.noDokumen+' ('+x.judul+') dari MDR?'+(x.diPortal?'\n\nDokumen ini sudah diunggah di portal. Data di portal TIDAK ikut terhapus dan akan muncul sebagai "Tidak ada di MDR".':'')))return;
+ api('mdrDelete',{noDokumen:x.noDokumen}).then(function(r){$('mdMsg').className='fw-bold text-'+(r.success?'success':'danger');$('mdMsg').textContent=r.message;if(r.success)loadMdr()}).catch(function(){$('mdMsg').className='fw-bold text-danger';$('mdMsg').textContent='Gagal terhubung ke server.'})}
 
 // --- User & audit
 var USERS=[];
